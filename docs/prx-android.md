@@ -48,7 +48,7 @@ apksigner verify --verbose --print-certs fluxer-prx-release.apk
 aapt dump badging fluxer-prx-release.apk | head -n 1
 ```
 
-Check the output for your release signer's SHA-256 fingerprint and package `com.fluxer.prx`. The OSS build omits FCM. The explicit `PUSH_PROVIDER=none` selects the app's no-op push service.
+Check the output for your release signer's SHA-256 fingerprint and package `com.fluxer.prx`. The OSS build omits FCM. Receiving notifications requires a compatible UnifiedPush distributor. To build without mobile push, pass `PUSH_PROVIDER=none`.
 
 ## Install and remove
 
