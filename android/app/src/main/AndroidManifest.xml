@@ -105,12 +105,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${deepLinkScheme}" android:host="channels" />
-                <data android:scheme="${deepLinkScheme}" android:host="invite" />
-                <data android:scheme="${deepLinkScheme}" android:host="gift" />
-                <data android:scheme="${deepLinkScheme}" android:host="users" />
-                <data android:scheme="${deepLinkScheme}" android:host="notifications" />
-                <data android:scheme="${deepLinkScheme}" android:host="you" />
+                <data android:scheme="fluxer" android:host="channels" />
+                <data android:scheme="fluxer" android:host="invite" />
+                <data android:scheme="fluxer" android:host="gift" />
+                <data android:scheme="fluxer" android:host="users" />
+                <data android:scheme="fluxer" android:host="notifications" />
+                <data android:scheme="fluxer" android:host="you" />
             </intent-filter>
             <!-- Separate filter: Android merges every data element in a filter,
                  so this pathPrefix would also apply to the hosts above. -->
@@ -118,34 +118,34 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${deepLinkScheme}" android:host="settings" android:pathPrefix="/user" />
+                <data android:scheme="fluxer" android:host="settings" android:pathPrefix="/user" />
             </intent-filter>
-            <intent-filter android:autoVerify="${verifyWebLinks}">
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="${webLinkScheme}" android:host="web.fluxer.app" android:pathPrefix="/you" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="${webLinkScheme}" android:host="web.canary.fluxer.app" android:pathPrefix="/you" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/channels" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/invite" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/gift" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/users" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/settings/user" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/reset" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/notifications" />
+                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/you" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/channels" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/invite" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/gift" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/users" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/settings/user" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/reset" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/notifications" />
+                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/you" />
             </intent-filter>
-            <intent-filter android:autoVerify="${verifyWebLinks}">
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${webLinkScheme}" android:host="fluxer.gg" />
+                <data android:scheme="https" android:host="fluxer.gg" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -299,7 +299,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="${deepLinkScheme}"
+                    android:scheme="fluxer"
                     android:host="auth"
                     android:pathPrefix="/sso/callback" />
             </intent-filter>

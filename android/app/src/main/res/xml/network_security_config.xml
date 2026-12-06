@@ -6,4 +6,10 @@
             <certificates src="@raw/root_certificates" />
         </trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">prx-aux.local</domain>
+        <trust-anchors>
+            <certificates src="@raw/prx_root" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

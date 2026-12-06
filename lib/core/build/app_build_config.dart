@@ -64,8 +64,6 @@ class AppBuildConfig {
       return PushProviderKind.none;
     }
     switch (_pushProviderValue) {
-      case 'none':
-        return PushProviderKind.none;
       case 'fcm':
       case 'firebase':
         return PushProviderKind.firebaseMessaging;
