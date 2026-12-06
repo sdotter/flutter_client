@@ -31,7 +31,7 @@ flutter build apk --release --target-platform android-arm64 \
   --android-project-arg=fluxer.fdroid=true \
   --dart-define=APP_ENVIRONMENT=stable \
   --dart-define=PRX_LOCAL_CA=true \
-  --dart-define=PUSH_PROVIDER=none \
+  --dart-define=PUSH_PROVIDER=unifiedpush \
   --dart-define=OBSERVABILITY_REPORTING=false
 ```
 
