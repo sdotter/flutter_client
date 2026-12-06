@@ -21,6 +21,7 @@ if (requestedTasks.contains("fcm")) {
 }
 
 val fdroidBuild = providers.gradleProperty("fluxer.fdroid").orNull == "true"
+val originalPackage = providers.gradleProperty("fluxer.originalPackage").orNull == "true"
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasKeystoreProperties = keystorePropertiesFile.exists()
@@ -178,9 +179,10 @@ android {
         }
         create("stable") {
             dimension = "environment"
-            applicationIdSuffix = ".prx"
-            manifestPlaceholders["appLabel"] = "Fluxer PRX"
-            manifestPlaceholders["appIconAliasPrefix"] = "com.fluxer.prx.MainActivity"
+            if (!originalPackage) applicationIdSuffix = ".prx"
+            manifestPlaceholders["appLabel"] = if (originalPackage) "Fluxer PRX (original ID)" else "Fluxer PRX"
+            manifestPlaceholders["appIconAliasPrefix"] =
+                if (originalPackage) "com.fluxer.MainActivity" else "com.fluxer.prx.MainActivity"
             manifestPlaceholders["deepLinkScheme"] = "fluxer-prx"
             manifestPlaceholders["webLinkScheme"] = "fluxer-prx-web"
             manifestPlaceholders["verifyWebLinks"] = "false"

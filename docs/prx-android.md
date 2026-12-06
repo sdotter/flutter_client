@@ -50,7 +50,13 @@ aapt dump badging fluxer-prx-release.apk | head -n 1
 
 Check the output for your release signer's SHA-256 fingerprint and package `com.fluxer.prx`. The OSS build omits FCM. Receiving notifications requires a compatible UnifiedPush distributor. To build without mobile push, pass `PUSH_PROVIDER=none`.
 
-## Install and remove
+## Build with the original package ID
+
+To produce a second APK with package ID `com.fluxer`, first save the signed side-by-side APK outside the build output directory. Repeat the same Flutter build command above and add `--android-project-arg=fluxer.originalPackage=true`. Align and sign the result with your private release key and a distinct output name, such as `fluxer-prx-original-id-release.apk`. Verify its certificate with `apksigner verify --verbose --print-certs` and check for package `com.fluxer` in `aapt dump badging`.
+
+Its launcher label is **Fluxer PRX (original ID)**. Both builds use the same local CA rules and custom link schemes. Android rejects a private build as an update to an installed official app with a different signing key. Keep this variant as a build artifact when the official installation and its data must be retained. Omit the extra property for the side-by-side build.
+
+## Install and remove the side-by-side app
 
 Select the intended authorized device by its ADB serial. Installation leaves the official app installed. To remove the custom app and its local data, uninstall only its package.
 
