@@ -1,35 +1,43 @@
 import 'dart:io';
 
-/// Adds a private trust anchor only to the exact HTTPS origin of the LAN build.
+/// Adds a private trust anchor only to the two exact HTTPS origins of the LAN build.
 /// This is also used for WSS: dart:io performs the upgrade as an HTTPS request.
 class PrxHttpOverrides extends HttpOverrides {
   PrxHttpOverrides(List<int> rootDerOrPem)
-    : this.forOrigin(rootDerOrPem, Uri.parse('https://prx-aux.local:8450'));
+    : this.forOrigins(rootDerOrPem, [
+        Uri.parse('https://prx-aux.local:8450'),
+        Uri.parse('https://prx-aux:8450'),
+      ]);
 
-  PrxHttpOverrides.forOrigin(List<int> rootDerOrPem, this._origin)
+  PrxHttpOverrides.forOrigin(List<int> rootDerOrPem, Uri origin)
+    : this.forOrigins(rootDerOrPem, [origin]);
+
+  PrxHttpOverrides.forOrigins(List<int> rootDerOrPem, this._origins)
     : _context = (SecurityContext()..setTrustedCertificatesBytes(rootDerOrPem));
 
   final SecurityContext _context;
-  final Uri _origin;
+  final List<Uri> _origins;
 
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final HttpClient ordinary = super.createHttpClient(context);
     // A caller asking for its own TLS policy must keep that policy.
     if (context != null) return ordinary;
+    return _origins.fold<HttpClient>(ordinary, _addOrigin);
+  }
+
+  HttpClient _addOrigin(HttpClient otherOrigins, Uri origin) {
     final HttpClient local = super.createHttpClient(_context);
     local.findProxy = (_) => 'DIRECT';
     local.connectionFactory = (Uri uri, String? proxyHost, int? proxyPort) {
       // HttpClient handles redirects internally. Check every new connection,
       // including redirects, before opening a socket or forwarding headers.
-      if (!isPrxOrigin(uri, _origin) ||
-          proxyHost != null ||
-          proxyPort != null) {
+      if (!isPrxOrigin(uri, origin) || proxyHost != null || proxyPort != null) {
         throw const HttpException('Redirect outside the private instance');
       }
       return SecureSocket.startConnect(uri.host, uri.port, context: _context);
     };
-    return _RoutedClient(ordinary, local, _origin);
+    return _RoutedClient(otherOrigins, local, origin);
   }
 }
 

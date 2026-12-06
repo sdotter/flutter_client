@@ -8,6 +8,7 @@
     </base-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="false">prx-aux.local</domain>
+        <domain includeSubdomains="false">prx-aux</domain>
         <trust-anchors>
             <certificates src="@raw/prx_root" />
         </trust-anchors>

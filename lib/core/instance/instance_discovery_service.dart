@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility.dart';
+import 'package:fluxer_app/core/instance/prx_discovery_alias.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -179,6 +180,9 @@ class InstanceDiscoveryService {
         );
       }
       final Map<String, dynamic> payload = Map<String, dynamic>.from(data);
+      if (const bool.fromEnvironment('PRX_LOCAL_CA')) {
+        usePrxDiscoveryAlias(payload, Uri.parse(wellKnownUrl));
+      }
       InstanceCompatibility.validateDiscoveryPayload(payload);
       final WellKnownFluxerResponse wellKnown;
       try {

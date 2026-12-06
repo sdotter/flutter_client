@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility.dart';
+import 'package:fluxer_app/core/instance/prx_discovery_alias.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
@@ -92,6 +93,9 @@ class WellKnown extends _$WellKnown {
       );
     }
     final Map<String, dynamic> payload = Map<String, dynamic>.from(data);
+    if (const bool.fromEnvironment('PRX_LOCAL_CA')) {
+      usePrxDiscoveryAlias(payload, result.requestOptions.uri);
+    }
     InstanceCompatibility.validateDiscoveryPayload(payload);
     final WellKnownFluxerResponse parsed =
         InstanceConfigSnapshot.parseWellKnown(payload);

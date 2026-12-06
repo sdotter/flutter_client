@@ -1,6 +1,6 @@
 # Android build with a private instance CA
 
-This branch is based on the official v2026.11.400 release. It retains the upstream Android package ID, label, icon, launcher aliases, link handlers and build flavors. It adds CA trust for one instance. The Dart HTTPS and WebSocket origin is `prx-aux.local:8450`. Android platform clients use a hostname rule for `prx-aux.local` with no subdomains. Android applies this rule to every port of that hostname. Normal certificate and hostname verification stays enabled.
+This branch is based on the official v2026.11.400 release. It retains the upstream Android package ID, label, icon, launcher aliases, link handlers and build flavors. It adds CA trust for one instance. The Dart HTTPS and WebSocket clients support both `prx-aux:8450` and `prx-aux.local:8450`. When the short address is entered, instance discovery keeps first-party endpoints on that short address. Android platform clients use exact hostname rules for `prx-aux` and `prx-aux.local` with no subdomains. Android applies those rules to every port on these two hosts. Normal certificate and hostname verification stays enabled.
 
 ## Build inputs
 

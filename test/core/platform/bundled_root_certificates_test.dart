@@ -166,6 +166,17 @@ void main() {
     await expectLater(req.close(), throwsA(isA<HttpException>()));
     await expectLater(fetch(other), throwsA(isA<HandshakeException>()));
     expect(otherRequests, 0);
+    final dual = PrxHttpOverrides.forOrigins(ca, [
+      origin,
+      other,
+    ]).createHttpClient(null);
+    addTearDown(() => dual.close(force: true));
+    await (await (await dual.getUrl(other)).close()).drain<void>();
+    expect(otherRequests, 1);
+    final toOther = await dual.getUrl(origin.resolve('/redirect'));
+    toOther.headers.set(HttpHeaders.authorizationHeader, 'dummy-test-only');
+    await expectLater(toOther.close(), throwsA(isA<HttpException>()));
+    expect(otherRequests, 1);
     // IP is in neither the SAN nor the client origin; backend TLS stays strict.
     final alias = origin.replace(host: '127.0.0.1');
     final aliasClient = PrxHttpOverrides.forOrigin(
