@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/app.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
@@ -30,6 +31,7 @@ import 'package:fluxer_app/core/observability/startup_timeline.dart';
 import 'package:fluxer_app/core/platform/android_proc_info.dart';
 import 'package:fluxer_app/core/platform/bundled_root_certificates.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/core/platform/prx_http_overrides.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
@@ -158,6 +160,12 @@ Future<void> _bootstrapFluxer(List<String> args) async {
   }
   final Duration? processAge = androidProcessAge();
   FluxerAppZoomBinding.ensureInitialized();
+  if (Platform.isAndroid && const bool.fromEnvironment('PRX_LOCAL_CA')) {
+    final data = await rootBundle.load('assets/certificates/prx_root.pem');
+    HttpOverrides.global = PrxHttpOverrides(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+  }
   registerBundledLicenses();
   registerEnglishBackedIntlLocales();
   final Future<void> rootCertificates = _bootstrapStep(

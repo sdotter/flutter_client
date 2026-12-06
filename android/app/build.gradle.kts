@@ -153,6 +153,9 @@ android {
         manifestPlaceholders["appLabel"] = "Fluxer"
         manifestPlaceholders["buildEnvironment"] = "stable"
         manifestPlaceholders["pushProvider"] = "fcm"
+        manifestPlaceholders["deepLinkScheme"] = "fluxer"
+        manifestPlaceholders["webLinkScheme"] = "https"
+        manifestPlaceholders["verifyWebLinks"] = "true"
         manifestPlaceholders["appIconAliasPrefix"] = "com.fluxer.MainActivity"
         manifestPlaceholders["measureApiKey"] = ""
         manifestPlaceholders["measureApiUrl"] = measureApiUrl
@@ -175,7 +178,12 @@ android {
         }
         create("stable") {
             dimension = "environment"
-            manifestPlaceholders["appLabel"] = "Fluxer"
+            applicationIdSuffix = ".prx"
+            manifestPlaceholders["appLabel"] = "Fluxer PRX"
+            manifestPlaceholders["appIconAliasPrefix"] = "com.fluxer.prx.MainActivity"
+            manifestPlaceholders["deepLinkScheme"] = "fluxer-prx"
+            manifestPlaceholders["webLinkScheme"] = "fluxer-prx-web"
+            manifestPlaceholders["verifyWebLinks"] = "false"
             manifestPlaceholders["buildEnvironment"] = "stable"
             manifestPlaceholders["measureApiKey"] =
                 readMeasureAndroidApiKey(

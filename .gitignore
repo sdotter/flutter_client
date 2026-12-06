@@ -85,3 +85,7 @@ packages/fluxer_billing/pubspec.lock
 packages/fluxer_voice/android/.cxx/
 # Widget Preview related
 .widget_preview/
+
+# Local CA material for the PRX build
+/assets/certificates/prx_root.pem
+/android/app/src/main/res/raw/prx_root.pem

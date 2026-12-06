@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/platform/bundled_root_certificates.dart';
+import 'package:fluxer_app/core/platform/prx_http_overrides.dart';
 
 class _FileAssetBundle extends CachingAssetBundle {
   _FileAssetBundle(this.files);
@@ -109,6 +110,74 @@ void main() {
     expect(await _connect(server, context), 'ok');
   });
 
+  test('private CA is confined to the instance for HTTP, redirects and WSS', () async {
+    final context = SecurityContext()
+      ..useCertificateChain('${_tls.path}/server.pem')
+      ..usePrivateKey('${_tls.path}/server.key');
+    final server = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      context,
+    );
+    final second = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      context,
+    );
+    addTearDown(() => server.close(force: true));
+    addTearDown(() => second.close(force: true));
+    final origin = Uri.parse('https://localhost:${server.port}');
+    final other = Uri.parse('https://localhost:${second.port}');
+    int otherRequests = 0;
+    second.listen((r) async {
+      otherRequests++;
+      await r.response.close();
+    }, onError: (Object _) {});
+    server.listen((r) async {
+      if (r.uri.path == '/redirect') {
+        await r.response.redirect(other);
+      } else if (WebSocketTransformer.isUpgradeRequest(r)) {
+        final ws = await WebSocketTransformer.upgrade(r);
+        ws.add('gateway-ready');
+        await ws.close();
+      } else {
+        r.response.write('discovery');
+        await r.response.close();
+      }
+    }, onError: (Object _) {});
+    final ca = File('${_tls.path}/ca.pem').readAsBytesSync();
+    final overrides = PrxHttpOverrides.forOrigin(ca, origin);
+    final client = overrides.createHttpClient(null);
+    addTearDown(() => client.close(force: true));
+    Future<String> fetch(Uri uri) async {
+      final request = await client.getUrl(uri);
+      return utf8.decodeStream(await request.close());
+    }
+
+    expect(await fetch(origin), 'discovery');
+    final ws = await WebSocket.connect(
+      origin.replace(scheme: 'wss', path: '/gateway').toString(),
+      customClient: client,
+    );
+    expect(await ws.first, 'gateway-ready');
+    await ws.close();
+    final req = await client.getUrl(origin.resolve('/redirect'));
+    req.headers.set(HttpHeaders.authorizationHeader, 'dummy-test-only');
+    await expectLater(req.close(), throwsA(isA<HttpException>()));
+    await expectLater(fetch(other), throwsA(isA<HandshakeException>()));
+    expect(otherRequests, 0);
+    // IP is in neither the SAN nor the client origin; backend TLS stays strict.
+    final alias = origin.replace(host: '127.0.0.1');
+    final aliasClient = PrxHttpOverrides.forOrigin(
+      ca,
+      alias,
+    ).createHttpClient(null);
+    addTearDown(() => aliasClient.close(force: true));
+    await expectLater(
+      aliasClient.getUrl(alias),
+      throwsA(isA<HandshakeException>()),
+    );
+  });
   test('the default context loads the bundle once per isolate', () async {
     final _FileAssetBundle bundle = _FileAssetBundle(<String, String>{
       bundledRootCertificatesAsset: '${_tls.path}/ca.pem',
